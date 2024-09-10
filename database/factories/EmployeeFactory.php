@@ -17,7 +17,9 @@ class EmployeeFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => $name = fake()->name(),
+            'slug' => str()->slug($name),
+            'profile_photo_url' => fake()->imageUrl(),
         ];
     }
 }
