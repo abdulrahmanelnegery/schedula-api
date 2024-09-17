@@ -13,4 +13,19 @@ class Employee extends Model
     {
         return $this->belongsToMany(Service::class, 'employee_service');
     }
+
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function scheduleExclusions()
+    {
+        return $this->hasMany(ScheduleExclusion::class);
+    }
+    
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 }
