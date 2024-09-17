@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Schedule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,5 +22,10 @@ class EmployeeFactory extends Factory
             'slug' => str()->slug($name),
             'profile_photo_url' => fake()->imageUrl(),
         ];
+    }
+
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class);
     }
 }
