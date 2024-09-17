@@ -2,7 +2,6 @@
 
 namespace App\Bookings;
 
-
 use App\Models\Employee;
 use App\Models\Service;
 use Carbon\Carbon;
@@ -30,11 +29,11 @@ class ScheduleAvailability
 
     protected function addAvailabilityFromSchedule(Carbon $date)
     {
-        $schedule = $this->employee->schedules
-            ->where('starts_at', '<=', $date)
-            ->where('ends_at', '>=', $date);
+        if (!$schedule = $this->employee->schedules->where('starts_at', '<=', $date)->where('ends_at', '>=', $date)->first()) {
+            return;
+        };
 
-        dd($schedule);
+        dd($schedule->getWorkingHoursFromDate($date));
         // ->first();
 
         if ($schedule) {
