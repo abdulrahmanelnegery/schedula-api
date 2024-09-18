@@ -32,6 +32,9 @@ class ScheduleAvailability
 
                 $this->subtractScheduleExclusion($exclusion);
             });
+
+            $this->ExcludeTimePassedToday();
+            
         });
 
         foreach ($this->periods as $period) {
@@ -68,6 +71,21 @@ class ScheduleAvailability
                 $exclusion->ends_at,
                 Precision::MINUTE(),
                 Boundaries::EXCLUDE_END()
+            )
+        );
+
+        return $this->periods;
+    }
+
+    protected function ExcludeTimePassedToday()
+    {
+
+        $this->periods = $this->periods->subtract(
+            Period::make(
+                now()->startOfDay(),
+                now()->endOfHour(),
+                Precision::MINUTE(),
+                Boundaries::EXCLUDE_START()
             )
         );
 
