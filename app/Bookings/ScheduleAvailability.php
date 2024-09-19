@@ -34,12 +34,11 @@ class ScheduleAvailability
             });
 
             $this->ExcludeTimePassedToday();
-            
         });
 
-        foreach ($this->periods as $period) {
-            dump($period->asString());
-        }
+        // foreach ($this->periods as $period) {
+        //     dump($period->asString());
+        // }
 
         return $this->periods;
     }
