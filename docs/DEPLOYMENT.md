@@ -93,7 +93,7 @@ jobs:
           username: ${{ secrets.DROPLET_USER }}
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
-            cd /var/www/schedula-backend
+            cd /var/www/schedula-api
             git pull origin main
             composer install --no-dev --optimize-autoloader
             php artisan migrate --force
@@ -112,7 +112,7 @@ jobs:
 server {
     listen 80;
     server_name yourdomain.com;
-    root /var/www/schedula-backend/public;
+    root /var/www/schedula-api/public;
     index index.php;
 
     location / {
@@ -134,12 +134,12 @@ server {
 ```ini
 [program:schedula-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/schedula-backend/artisan queue:work redis --sleep=3 --tries=3
+command=php /var/www/schedula-api/artisan queue:work redis --sleep=3 --tries=3
 autostart=true
 autorestart=true
 numprocs=1
 redirect_stderr=true
-stdout_logfile=/var/www/schedula-backend/storage/logs/worker.log
+stdout_logfile=/var/www/schedula-api/storage/logs/worker.log
 ```
 
 ---
@@ -148,7 +148,7 @@ stdout_logfile=/var/www/schedula-backend/storage/logs/worker.log
 
 - [ ] Provision Ubuntu 24.04 droplet
 - [ ] Install PHP 8.2, MySQL, Redis, Nginx, Supervisor
-- [ ] Clone repo to `/var/www/schedula-backend`
+- [ ] Clone repo to `/var/www/schedula-api`
 - [ ] Set `.env` with production values
 - [ ] Run `composer install --no-dev --optimize-autoloader`
 - [ ] Run `php artisan key:generate`

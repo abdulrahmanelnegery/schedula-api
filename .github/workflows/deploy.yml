@@ -18,7 +18,7 @@ jobs:
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
             set -e
-            TARGET=${{ github.ref_name == 'master' && '/var/www/schedula-backend' || '/var/www/schedula-backend-staging' }}
+            TARGET=${{ github.ref_name == 'master' && '/var/www/schedula-api' || '/var/www/schedula-api-staging' }}
             cd $TARGET
 
             git pull origin ${{ github.ref_name }}
