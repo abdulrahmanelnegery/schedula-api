@@ -1,10 +1,10 @@
-# Booking Backend
+# Schedula — Backend
 
-REST API for a full-stack appointment booking platform. Built with Laravel 12, designed to support any service-based business (clinics, salons, consultancies, fitness studios).
+REST API for Schedula, a full-stack appointment booking platform. Built with Laravel 12, designed to support any service-based business — clinics, salons, consultancies, fitness studios.
 
 **Stack:** Laravel 12 · PHP 8.2 · MySQL (production) · SQLite (dev) · Sanctum · Pest
 
-**Frontend:** [booking-frontend](https://github.com/abdulrahman-muhammed-07/booking-frontend) — Angular 20
+**Frontend:** [schedula-frontend](https://github.com/abdulrahman-muhammed-07/schedula-frontend) — Angular 20
 
 ---
 
@@ -25,10 +25,10 @@ All endpoints are versioned under `/api/v1/`.
 
 | Group | Endpoints | Auth |
 |-------|-----------|------|
-| Auth | register, login, logout, me | mixed |
-| Public | services, employees, availability, book | none |
+| Auth | register, login, logout, me, password reset | mixed |
+| Public | services, employees, availability, book, lookup | none |
 | Customer | my appointments, cancel | Sanctum token |
-| Admin | employees CRUD, services CRUD, appointments | Sanctum + admin |
+| Admin | employees CRUD, services CRUD, schedules, appointments, stats | Sanctum + admin |
 
 Full endpoint reference → [`docs/API.md`](docs/API.md)
 
@@ -37,8 +37,8 @@ Full endpoint reference → [`docs/API.md`](docs/API.md)
 ## Local Setup
 
 ```bash
-git clone git@github.com:abdulrahman-muhammed-07/booking-backend.git
-cd booking-backend
+git clone git@github-personal:abdulrahman-muhammed-07/schedula-backend.git
+cd schedula-backend
 
 composer install
 cp .env.example .env
@@ -51,6 +51,8 @@ php artisan migrate --seed
 php artisan serve
 ```
 
+**Demo credentials:** `admin@demo.com` / `password` · `customer@demo.com` / `password`
+
 ---
 
 ## Testing
@@ -60,6 +62,19 @@ php artisan test
 ```
 
 14 tests, 29 assertions. All passing.
+
+---
+
+## Branching Strategy
+
+| Branch | Purpose |
+|--------|---------|
+| `master` | Production — only merges from `staging` |
+| `staging` | Pre-production testing |
+| `develop` | Integration branch — feature branches merge here |
+| `feat/*` | New features |
+| `fix/*` | Bug fixes |
+| `hotfix/*` | Emergency production fixes (branch from `master`) |
 
 ---
 

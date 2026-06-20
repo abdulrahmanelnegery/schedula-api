@@ -105,7 +105,7 @@
 
 *Goal: working web app connected to this API, deployed alongside the backend.*
 
-See `booking-frontend` repository for the frontend roadmap.
+See `schedula-frontend` repository for the frontend roadmap.
 
 ### Pages
 - Home / service listing

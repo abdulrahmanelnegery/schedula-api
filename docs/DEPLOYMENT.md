@@ -44,7 +44,7 @@ MAIL_PORT=587
 MAIL_USERNAME=
 MAIL_PASSWORD=
 MAIL_FROM_ADDRESS=noreply@yourdomain.com
-MAIL_FROM_NAME="Booking App"
+MAIL_FROM_NAME="Schedula"
 
 SANCTUM_STATEFUL_DOMAINS=yourdomain.com
 ```
@@ -93,7 +93,7 @@ jobs:
           username: ${{ secrets.DROPLET_USER }}
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
-            cd /var/www/booking-backend
+            cd /var/www/schedula-backend
             git pull origin main
             composer install --no-dev --optimize-autoloader
             php artisan migrate --force
@@ -101,7 +101,7 @@ jobs:
             php artisan route:cache
             php artisan view:cache
             sudo systemctl reload php8.2-fpm
-            sudo supervisorctl restart booking-worker
+            sudo supervisorctl restart schedula-worker
 ```
 
 ---
@@ -112,7 +112,7 @@ jobs:
 server {
     listen 80;
     server_name yourdomain.com;
-    root /var/www/booking-backend/public;
+    root /var/www/schedula-backend/public;
     index index.php;
 
     location / {
@@ -132,14 +132,14 @@ server {
 ## Supervisor (Queue Worker)
 
 ```ini
-[program:booking-worker]
+[program:schedula-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/booking-backend/artisan queue:work redis --sleep=3 --tries=3
+command=php /var/www/schedula-backend/artisan queue:work redis --sleep=3 --tries=3
 autostart=true
 autorestart=true
 numprocs=1
 redirect_stderr=true
-stdout_logfile=/var/www/booking-backend/storage/logs/worker.log
+stdout_logfile=/var/www/schedula-backend/storage/logs/worker.log
 ```
 
 ---
@@ -148,7 +148,7 @@ stdout_logfile=/var/www/booking-backend/storage/logs/worker.log
 
 - [ ] Provision Ubuntu 24.04 droplet
 - [ ] Install PHP 8.2, MySQL, Redis, Nginx, Supervisor
-- [ ] Clone repo to `/var/www/booking-backend`
+- [ ] Clone repo to `/var/www/schedula-backend`
 - [ ] Set `.env` with production values
 - [ ] Run `composer install --no-dev --optimize-autoloader`
 - [ ] Run `php artisan key:generate`

@@ -2,13 +2,12 @@ name: Deploy
 
 on:
   push:
-    branches: [master]
+    branches: [master, staging]
 
 jobs:
   deploy:
-    name: Deploy to production
+    name: Deploy to ${{ github.ref_name }}
     runs-on: ubuntu-latest
-    needs: []
 
     steps:
       - name: Deploy via SSH
@@ -19,9 +18,10 @@ jobs:
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
             set -e
-            cd /var/www/booking-backend
+            TARGET=${{ github.ref_name == 'master' && '/var/www/schedula-backend' || '/var/www/schedula-backend-staging' }}
+            cd $TARGET
 
-            git pull origin master
+            git pull origin ${{ github.ref_name }}
 
             composer install --no-dev --optimize-autoloader --no-interaction
 
@@ -32,4 +32,4 @@ jobs:
             php artisan view:cache
 
             sudo systemctl reload php8.2-fpm
-            sudo supervisorctl restart booking-worker
+            sudo supervisorctl restart schedula-worker
