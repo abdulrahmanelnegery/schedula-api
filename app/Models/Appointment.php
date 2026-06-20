@@ -12,9 +12,14 @@ class Appointment extends Model
     protected $casts = [
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'canceled_at' => 'datetime',
     ];
 
-    protected $guarded = [];
+    protected $fillable = [
+        'employee_id', 'service_id', 'user_id',
+        'starts_at', 'ends_at',
+        'name', 'email', 'status', 'canceled_at',
+    ];
 
     public static function booted()
     {
@@ -30,5 +35,15 @@ class Appointment extends Model
     public function service()
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function isCanceled(): bool
+    {
+        return $this->canceled_at !== null;
     }
 }

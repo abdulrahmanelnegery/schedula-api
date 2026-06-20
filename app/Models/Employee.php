@@ -9,6 +9,8 @@ class Employee extends Model
 {
     use HasFactory;
 
+    protected $fillable = ['name', 'slug', 'profile_photo_url'];
+
     public function services()
     {
         return $this->belongsToMany(Service::class, 'employee_service');

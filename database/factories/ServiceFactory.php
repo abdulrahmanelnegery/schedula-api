@@ -17,9 +17,10 @@ class ServiceFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $name = fake()->name(),
+            'title' => $name = fake()->words(2, true),
             'slug' => str()->slug($name),
-            'price' => 2000
+            'duration' => fake()->randomElement([30, 45, 60, 90]),
+            'price' => 2000,
         ];
     }
 }
