@@ -135,9 +135,9 @@ See `booking-frontend` repository for the frontend roadmap.
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| Phase 1 | Backend complete | 🔄 In progress |
-| Phase 2 | Email notifications | ⏳ Pending |
-| Phase 3 | DevOps — Docker, CI/CD | ⏳ Pending |
+| Phase 1 | Backend complete | ✅ Done |
+| Phase 2 | Email notifications | ✅ Done |
+| Phase 3 | DevOps — Docker, CI/CD | ✅ Done |
 | Phase 4 | API documentation | ⏳ Pending |
 | Phase 5 | Angular frontend | ⏳ Pending |
 | Phase 6 | Production launch | ⏳ Pending |

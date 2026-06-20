@@ -78,17 +78,18 @@ php artisan test
 
 | Area | Status |
 |------|--------|
-| Auth (register/login/logout) | ✅ Done |
+| Auth (register/login/logout/password reset) | ✅ Done |
 | Public booking flow | ✅ Done |
 | Availability calculation | ✅ Done |
 | Customer appointment management | ✅ Done |
 | Admin employees & services | ✅ Done |
 | Admin appointment management | ✅ Done |
-| Schedule management (admin) | ⏳ Pending |
-| Schedule exclusions (admin) | ⏳ Pending |
-| Guest appointment lookup | ⏳ Pending |
-| Email notifications | ⏳ Pending |
-| Password reset | ⏳ Pending |
-| Database seeders | ⏳ Pending |
-| Docker + CI/CD | ⏳ Pending |
+| Schedule management (admin) | ✅ Done |
+| Schedule exclusions (admin) | ✅ Done |
+| Guest appointment lookup | ✅ Done |
+| Email notifications (confirm/cancel/reminder) | ✅ Done |
+| Database seeders | ✅ Done |
+| Docker + CI/CD | ✅ Done |
+| API documentation (Scribe) | ⏳ Pending |
+| Angular frontend | ⏳ Pending |
 | Production deployment | ⏳ Pending |
