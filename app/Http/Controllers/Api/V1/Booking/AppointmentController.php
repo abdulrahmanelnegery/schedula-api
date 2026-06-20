@@ -6,6 +6,7 @@ use App\Bookings\ScheduleAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\CreateAppointmentRequest;
 use App\Http\Resources\AppointmentResource;
+use App\Jobs\SendBookingConfirmation;
 use App\Models\Appointment;
 use App\Models\Employee;
 use App\Models\Service;
@@ -36,6 +37,8 @@ class AppointmentController extends Controller
         ]);
 
         $appointment->load(['employee', 'service']);
+
+        SendBookingConfirmation::dispatch($appointment);
 
         return response()->json(new AppointmentResource($appointment), 201);
     }

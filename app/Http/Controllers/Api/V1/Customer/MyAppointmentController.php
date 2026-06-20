@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AppointmentResource;
+use App\Jobs\SendCancellationNotification;
 use App\Models\Appointment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,8 @@ class MyAppointmentController extends Controller
             'status' => 'canceled',
             'canceled_at' => now(),
         ]);
+
+        SendCancellationNotification::dispatch($appointment);
 
         return response()->json(new AppointmentResource($appointment->fresh(['employee', 'service'])));
     }
