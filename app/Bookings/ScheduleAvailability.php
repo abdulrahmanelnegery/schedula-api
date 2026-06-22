@@ -22,6 +22,20 @@ class ScheduleAvailability
         $this->periods = new PeriodCollection();
     }
 
+    public static function slotAvailable(Employee $employee, Service $service, Carbon $startsAt): bool
+    {
+        $periods = (new static($employee, $service))
+            ->forPeriod($startsAt->copy()->startOfDay(), $startsAt->copy()->endOfDay());
+
+        foreach ($periods as $period) {
+            if ($period->contains($startsAt)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function forPeriod(Carbon $startsAt, Carbon $endsAt)
     {
         collect(CarbonPeriod::create($startsAt, $endsAt)->days())->each(function ($date) {

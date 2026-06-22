@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1\Customer;
 
+use App\Bookings\ScheduleAvailability;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Booking\RescheduleAppointmentRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Jobs\SendCancellationNotification;
+use App\Jobs\SendRescheduleNotification;
 use App\Models\Appointment;
+use App\Models\Employee;
+use App\Models\Service;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -51,6 +57,42 @@ class MyAppointmentController extends Controller
         ]);
 
         SendCancellationNotification::dispatch($appointment);
+
+        return response()->json(new AppointmentResource($appointment->fresh(['employee', 'service'])));
+    }
+
+    public function reschedule(RescheduleAppointmentRequest $request, string $uuid): JsonResponse
+    {
+        $appointment = Appointment::with(['employee.schedules', 'employee.scheduleExclusions', 'service'])
+            ->where('uuid', $uuid)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        if ($appointment->isCanceled()) {
+            return response()->json(['message' => 'Cannot reschedule a canceled appointment.'], 422);
+        }
+
+        if ($appointment->starts_at->isPast()) {
+            return response()->json(['message' => 'Cannot reschedule a past appointment.'], 422);
+        }
+
+        $newStartsAt = Carbon::parse($request->input('starts_at'));
+
+        if ($newStartsAt->eq($appointment->starts_at)) {
+            return response()->json(['message' => 'The new time is the same as the current appointment time.'], 422);
+        }
+
+        if (!ScheduleAvailability::slotAvailable($appointment->employee, $appointment->service, $newStartsAt)) {
+            return response()->json(['message' => 'The selected time slot is not available.'], 422);
+        }
+
+        $appointment->update([
+            'starts_at' => $newStartsAt,
+            'ends_at' => $newStartsAt->copy()->addMinutes($appointment->service->duration),
+            'rescheduled_at' => now(),
+        ]);
+
+        SendRescheduleNotification::dispatch($appointment);
 
         return response()->json(new AppointmentResource($appointment->fresh(['employee', 'service'])));
     }

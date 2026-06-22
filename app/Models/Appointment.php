@@ -13,12 +13,13 @@ class Appointment extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'canceled_at' => 'datetime',
+        'rescheduled_at' => 'datetime',
     ];
 
     protected $fillable = [
         'employee_id', 'service_id', 'user_id',
         'starts_at', 'ends_at',
-        'name', 'email', 'status', 'canceled_at',
+        'name', 'email', 'status', 'canceled_at', 'rescheduled_at',
     ];
 
     public static function booted()
@@ -45,5 +46,10 @@ class Appointment extends Model
     public function isCanceled(): bool
     {
         return $this->canceled_at !== null;
+    }
+
+    public function isRescheduled(): bool
+    {
+        return $this->rescheduled_at !== null;
     }
 }

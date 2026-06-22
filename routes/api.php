@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function () {
         Route::get('appointments', [MyAppointmentController::class, 'index']);
         Route::get('appointments/{uuid}', [MyAppointmentController::class, 'show']);
         Route::post('appointments/{uuid}/cancel', [MyAppointmentController::class, 'cancel']);
+        Route::post('appointments/{uuid}/reschedule', [MyAppointmentController::class, 'reschedule']);
     });
 
     // Admin
