@@ -4,7 +4,7 @@ REST API for Schedula, a full-stack appointment booking platform. Supports any s
 
 **Stack:** Laravel 12 · PHP 8.2 · MySQL (production) · SQLite (dev) · Sanctum · Pest
 
-**Frontend:** [schedula](https://github.com/abdulrahman-muhammed-07/schedula) — Angular 20
+**Frontend:** [schedula](https://github.com/abdulrahmanelnegery/schedula) — Angular 20
 
 **Local workspace:** `~/Apps/personal/Schedula/`
 
@@ -41,7 +41,7 @@ Full endpoint reference → [`docs/API.md`](docs/API.md)
 ## Local Setup
 
 ```bash
-git clone git@github-personal:abdulrahman-muhammed-07/schedula-api.git
+git clone git@github-personal:abdulrahmanelnegery/schedula-api.git
 cd schedula-api
 
 composer install
