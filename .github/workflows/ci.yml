@@ -29,6 +29,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           sed -i 's/QUEUE_CONNECTION=database/QUEUE_CONNECTION=sync/' .env
+          sed -i -e 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' -e '/^DB_\(HOST\|PORT\|DATABASE\|USERNAME\|PASSWORD\)=/d' .env
 
       - name: Run migrations
         run: |
