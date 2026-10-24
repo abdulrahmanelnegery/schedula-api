@@ -7,6 +7,8 @@ on:
 jobs:
   deploy:
     name: Deploy to ${{ github.ref_name }}
+    # Runs only once a server exists: set the repo variable DEPLOY_ENABLED=true and the DROPLET_* secrets.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
