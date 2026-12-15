@@ -26,7 +26,7 @@ class ScheduleAvailability
 
     public function __construct(protected Employee $employee, protected Service $service)
     {
-        $this->periods = new PeriodCollection();
+        $this->periods = new PeriodCollection;
     }
 
     /**
@@ -61,11 +61,11 @@ class ScheduleAvailability
 
     protected function addAvailabilityFromSchedule(Carbon $date): void
     {
-        if (!$schedule = $this->employee->schedules->where('starts_at', '<=', $date)->where('ends_at', '>=', $date)->first()) {
+        if (! $schedule = $this->employee->schedules->where('starts_at', '<=', $date)->where('ends_at', '>=', $date)->first()) {
             return;
         }
 
-        if (![$startsAt, $endsAt] = $schedule->getWorkingHoursFromDate($date)) {
+        if (! [$startsAt, $endsAt] = $schedule->getWorkingHoursFromDate($date)) {
             return;
         }
 

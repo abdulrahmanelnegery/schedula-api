@@ -50,7 +50,7 @@ class AppointmentSeeder extends Seeder
             $employee = $employees[$employeeIndex % $employees->count()];
             $service = $employee->services[$i % max(1, $employee->services->count())] ?? null;
 
-            if (!$service) {
+            if (! $service) {
                 continue;
             }
 
@@ -80,7 +80,7 @@ class AppointmentSeeder extends Seeder
 
         for ($moved = 0; $moved < abs($offset);) {
             $date->addDays($step);
-            if (!$date->isWeekend()) {
+            if (! $date->isWeekend()) {
                 $moved++;
             }
         }

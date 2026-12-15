@@ -30,23 +30,23 @@ class EmployeeSeeder extends Seeder
             $employee->services()->sync(array_filter($serviceIds));
 
             // Working schedule: Mon–Fri 9am–6pm, Sat 10am–4pm
-            if (!$employee->schedules()->exists()) {
+            if (! $employee->schedules()->exists()) {
                 Schedule::create([
-                    'employee_id'        => $employee->id,
-                    'starts_at'          => now()->subMonth()->toDateString(),
-                    'ends_at'            => now()->addYear()->toDateString(),
-                    'monday_starts_at'   => '09:00',
-                    'monday_ends_at'     => '18:00',
-                    'tuesday_starts_at'  => '09:00',
-                    'tuesday_ends_at'    => '18:00',
+                    'employee_id' => $employee->id,
+                    'starts_at' => now()->subMonth()->toDateString(),
+                    'ends_at' => now()->addYear()->toDateString(),
+                    'monday_starts_at' => '09:00',
+                    'monday_ends_at' => '18:00',
+                    'tuesday_starts_at' => '09:00',
+                    'tuesday_ends_at' => '18:00',
                     'wednesday_starts_at' => '09:00',
-                    'wednesday_ends_at'  => '18:00',
+                    'wednesday_ends_at' => '18:00',
                     'thursday_starts_at' => '09:00',
-                    'thursday_ends_at'   => '18:00',
-                    'friday_starts_at'   => '09:00',
-                    'friday_ends_at'     => '18:00',
+                    'thursday_ends_at' => '18:00',
+                    'friday_starts_at' => '09:00',
+                    'friday_ends_at' => '18:00',
                     'saturday_starts_at' => '10:00',
-                    'saturday_ends_at'   => '16:00',
+                    'saturday_ends_at' => '16:00',
                 ]);
             }
         }

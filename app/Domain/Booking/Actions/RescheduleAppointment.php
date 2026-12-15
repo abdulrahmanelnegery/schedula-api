@@ -15,9 +15,7 @@ class RescheduleAppointment
 {
     use LocksEmployee;
 
-    public function __construct(private readonly SlotAvailability $availability)
-    {
-    }
+    public function __construct(private readonly SlotAvailability $availability) {}
 
     /**
      * @throws BusinessRuleViolation when the appointment cannot be moved.
@@ -43,7 +41,7 @@ class RescheduleAppointment
             $employee = $this->lockEmployee($appointment->employee_id);
 
             if (! $this->availability->isAvailable($employee, $appointment->service, $newStartsAt, $appointment)) {
-                throw new SlotUnavailable();
+                throw new SlotUnavailable;
             }
 
             $appointment->update([

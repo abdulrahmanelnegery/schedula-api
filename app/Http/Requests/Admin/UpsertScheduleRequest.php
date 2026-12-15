@@ -17,14 +17,14 @@ class UpsertScheduleRequest extends FormRequest
 
         $rules = [
             'starts_at' => [$required, 'date'],
-            'ends_at'   => [$required, 'date', 'after_or_equal:starts_at'],
+            'ends_at' => [$required, 'date', 'after_or_equal:starts_at'],
         ];
 
         $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
         foreach ($days as $day) {
             $rules["{$day}_starts_at"] = ['sometimes', 'nullable', 'date_format:H:i'];
-            $rules["{$day}_ends_at"]   = ['sometimes', 'nullable', 'date_format:H:i', "after:{$day}_starts_at"];
+            $rules["{$day}_ends_at"] = ['sometimes', 'nullable', 'date_format:H:i', "after:{$day}_starts_at"];
         }
 
         return $rules;

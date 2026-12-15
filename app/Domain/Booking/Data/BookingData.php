@@ -16,6 +16,5 @@ final readonly class BookingData
         public string $name,
         public string $email,
         public ?int $userId = null,
-    ) {
-    }
+    ) {}
 }

@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 class SendAppointmentReminders extends Command
 {
     protected $signature = 'appointments:send-reminders';
+
     protected $description = 'Send reminder emails for appointments starting within the next 24 hours';
 
     public function handle(): void

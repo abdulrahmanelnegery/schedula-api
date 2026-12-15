@@ -24,7 +24,7 @@ class ScheduleFactory extends Factory
             'saturday_starts_at' => '09:00:00',
             'saturday_ends_at' => '17:00:00',
             'sunday_starts_at' => '09:00:00',
-            'sunday_ends_at' => '17:00:00'
+            'sunday_ends_at' => '17:00:00',
         ];
     }
 }

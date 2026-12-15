@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      - name: Check code style (Pint)
+        run: vendor/bin/pint --test
+
       - name: Set up environment
         run: |
           cp .env.example .env

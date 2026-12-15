@@ -12,7 +12,8 @@
 - Availability engine: `ScheduleAvailability` handles schedules, exclusions, past-time filtering and existing appointments
 - Double booking blocked: booking and reschedule check availability inside a transaction with a row lock
 - Phase 1 items below are done (schedules, exclusions, guest lookup, password reset, stats, seeders with 20 demo appointments, CORS from env)
-- 38 tests passing
+- 51 tests passing, Pint style check in CI
+- Code split into Booking, Staff, Catalog and Reporting modules (see README, Architecture)
 
 ---
 

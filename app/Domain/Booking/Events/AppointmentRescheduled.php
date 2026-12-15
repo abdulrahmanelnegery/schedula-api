@@ -10,7 +10,5 @@ class AppointmentRescheduled
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public readonly Appointment $appointment)
-    {
-    }
+    public function __construct(public readonly Appointment $appointment) {}
 }

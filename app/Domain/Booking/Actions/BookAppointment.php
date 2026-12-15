@@ -16,9 +16,7 @@ class BookAppointment
 {
     use LocksEmployee;
 
-    public function __construct(private readonly SlotAvailability $availability)
-    {
-    }
+    public function __construct(private readonly SlotAvailability $availability) {}
 
     /**
      * @throws SlotUnavailable when the employee does not offer the service or the time is taken.
@@ -32,7 +30,7 @@ class BookAppointment
 
             if (! $employee->services()->whereKey($service->id)->exists()
                 || ! $this->availability->isAvailable($employee, $service, $data->startsAt)) {
-                throw new SlotUnavailable();
+                throw new SlotUnavailable;
             }
 
             return Appointment::create([

@@ -12,9 +12,7 @@ use Illuminate\Http\JsonResponse;
 
 class EmployeeController extends Controller
 {
-    public function __construct(private readonly SaveEmployee $saveEmployee)
-    {
-    }
+    public function __construct(private readonly SaveEmployee $saveEmployee) {}
 
     public function index(): JsonResponse
     {
@@ -23,7 +21,7 @@ class EmployeeController extends Controller
 
     public function store(UpsertEmployeeRequest $request): JsonResponse
     {
-        $employee = $this->saveEmployee->handle(new Employee(), $request->employeeAttributes(), $request->serviceIds());
+        $employee = $this->saveEmployee->handle(new Employee, $request->employeeAttributes(), $request->serviceIds());
 
         return response()->json(new EmployeeResource($employee), 201);
     }

@@ -5,6 +5,8 @@ namespace App\Domain\Reporting\Queries;
 use App\Domain\Booking\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Employee;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * Read-only figures for the admin dashboard. Reporting only reads booking
@@ -13,7 +15,7 @@ use App\Models\Employee;
 class DashboardStats
 {
     /**
-     * @return array{today_count: int, this_week_count: int, this_week_revenue_cents: int, pending_count: int, busiest_employees_this_month: \Illuminate\Support\Collection<int, array{id: int, name: string, appointment_count: int}>}
+     * @return array{today_count: int, this_week_count: int, this_week_revenue_cents: int, pending_count: int, busiest_employees_this_month: Collection<int, array{id: int, name: string, appointment_count: int}>}
      */
     public function get(): array
     {
@@ -31,7 +33,7 @@ class DashboardStats
     /**
      * Revenue counts completed appointments only.
      *
-     * @param  array{0: \Carbon\CarbonInterface, 1: \Carbon\CarbonInterface}  $range
+     * @param  array{0: CarbonInterface, 1: CarbonInterface}  $range
      */
     private function revenueCents(array $range): int
     {

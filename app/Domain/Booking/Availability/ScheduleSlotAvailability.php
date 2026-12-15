@@ -9,6 +9,7 @@ use App\Models\Service;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Spatie\Period\Period;
 
 /**
  * Default SlotAvailability strategy: free time is the employee's schedule
@@ -42,7 +43,7 @@ class ScheduleSlotAvailability implements SlotAvailability
     }
 
     /**
-     * @return Collection<int, \Spatie\Period\Period>
+     * @return Collection<int, Period>
      */
     private function periodsOn(Employee $employee, Service $service, Carbon $date, ?Appointment $ignoring = null): Collection
     {

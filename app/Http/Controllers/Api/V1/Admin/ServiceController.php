@@ -12,9 +12,7 @@ use Illuminate\Http\JsonResponse;
 
 class ServiceController extends Controller
 {
-    public function __construct(private readonly SaveService $saveService)
-    {
-    }
+    public function __construct(private readonly SaveService $saveService) {}
 
     public function index(): JsonResponse
     {
@@ -23,7 +21,7 @@ class ServiceController extends Controller
 
     public function store(UpsertServiceRequest $request): JsonResponse
     {
-        $service = $this->saveService->handle(new Service(), $request->validated());
+        $service = $this->saveService->handle(new Service, $request->validated());
 
         return response()->json(new ServiceResource($service), 201);
     }

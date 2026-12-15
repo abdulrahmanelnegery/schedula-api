@@ -33,6 +33,54 @@ REST API for Schedula, a full-stack appointment booking platform. Supports any s
 
 ---
 
+## Architecture
+
+The code is split by business area. Each module under `app/Domain` owns its rules, and the HTTP layer only translates requests and responses.
+
+```
+app/
+├── Domain/
+│   ├── Booking/          book, reschedule, cancel, change status, availability
+│   │   ├── Actions/      BookAppointment, RescheduleAppointment, CancelAppointment, ChangeAppointmentStatus
+│   │   ├── Availability/ ScheduleAvailability (period maths), ScheduleSlotAvailability
+│   │   ├── Contracts/    SlotAvailability (the interface the rest of the app uses)
+│   │   ├── Data/         BookingData (validated booking request)
+│   │   ├── Enums/        AppointmentStatus
+│   │   ├── Events/       AppointmentBooked, AppointmentRescheduled, AppointmentCanceled
+│   │   ├── Exceptions/   SlotUnavailable
+│   │   └── Listeners/    QueueAppointmentEmails
+│   ├── Staff/            SaveEmployee, DeleteEmployee
+│   ├── Catalog/          SaveService, DeleteService
+│   ├── Reporting/        DashboardStats (read only)
+│   └── Shared/           BusinessRuleViolation (422), ResourceInUse (409)
+├── Http/                 controllers, form requests, resources: input and output only
+├── Models/               Eloquent models shared by the modules
+├── Jobs/ and Mail/       queued emails
+```
+
+**How the modules talk to each other**
+
+- **Controllers call one action and return a resource.** A form request turns input into a typed object (`BookingData`), the action applies the rules, and the controller shapes the JSON. Controllers hold no business logic.
+- **Booking asks an interface, not the maths.** Actions and the slot endpoint depend on `SlotAvailability`. `AppServiceProvider` binds it to `ScheduleSlotAvailability`, so a different rule set (buffers between bookings, holidays) is one new class and one binding. A test swaps in a fake strategy to prove it.
+- **Side effects go through events.** Actions raise `AppointmentBooked`, `AppointmentRescheduled` or `AppointmentCanceled` after the transaction commits. `QueueAppointmentEmails` listens and queues the email jobs, so booking code never touches mail.
+- **Rules fail with domain exceptions.** Actions throw `BusinessRuleViolation` or `ResourceInUse`; `app/Exceptions/Handler.php` is the one place that maps them to `422` and `409`.
+- **Reporting only reads.** `DashboardStats` queries booking data and never writes it.
+
+**Design patterns used, and where**
+
+| Pattern | Where | Why |
+|---------|-------|-----|
+| Action (command) | `Domain/*/Actions` | One class per use case, easy to test and reuse from a controller, a job or a command |
+| Strategy + dependency injection | `SlotAvailability` → `ScheduleSlotAvailability` | Availability rules can change without touching booking |
+| Observer (events and a subscriber) | `Domain/Booking/Events`, `QueueAppointmentEmails` | Emails stay out of the booking rules |
+| Data transfer object | `BookingData`, built by `CreateAppointmentRequest::toBookingData()` | A typed, immutable input instead of a raw array |
+| Query object | `DashboardStats` | Read logic kept apart from writes |
+| Pessimistic lock in a transaction | `LocksEmployee` | No double booking under concurrent requests |
+
+Models stay in `app/Models` because Laravel's factories and relations expect them there, and every module reads them. Style is enforced by [Pint](https://laravel.com/docs/pint) in CI.
+
+---
+
 ## API Overview
 
 All endpoints are versioned under `/api/v1/`.
@@ -84,9 +132,11 @@ Mail UI available at `http://localhost:8025`
 php artisan test
 ```
 
-38 tests · 100 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
+51 tests · 138 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
 
-Covered: auth, the booking flow, availability, double booking and overlapping slots, rescheduling, cancellation emails, and password reset.
+Covered: auth, the booking flow, availability and its swappable strategy, double booking and overlapping slots, rescheduling, cancelling, admin services, employees, deletes and stats, emails, and password reset.
+
+Style check: `vendor/bin/pint --test`
 
 ---
 

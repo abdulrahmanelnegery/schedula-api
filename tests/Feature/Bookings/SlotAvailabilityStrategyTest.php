@@ -14,10 +14,9 @@ use Illuminate\Support\Facades\Queue;
  */
 function bindAvailability(bool $available): void
 {
-    app()->bind(SlotAvailability::class, fn () => new class($available) implements SlotAvailability {
-        public function __construct(private bool $available)
-        {
-        }
+    app()->bind(SlotAvailability::class, fn () => new class($available) implements SlotAvailability
+    {
+        public function __construct(private bool $available) {}
 
         public function isAvailable(Employee $employee, Service $service, CarbonInterface $startsAt, ?Appointment $ignoring = null): bool
         {
