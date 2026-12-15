@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Domain\Staff\Actions\DeleteEmployee;
+use App\Domain\Staff\Actions\SaveEmployee;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpsertEmployeeRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
+    public function __construct(private readonly SaveEmployee $saveEmployee)
+    {
+    }
+
     public function index(): JsonResponse
     {
         return response()->json(EmployeeResource::collection(Employee::with('services')->get()));
@@ -19,16 +23,9 @@ class EmployeeController extends Controller
 
     public function store(UpsertEmployeeRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $data['slug'] = Str::slug($data['name']);
+        $employee = $this->saveEmployee->handle(new Employee(), $request->employeeAttributes(), $request->serviceIds());
 
-        $employee = Employee::create($data);
-
-        if ($request->has('service_ids')) {
-            $employee->services()->sync($request->input('service_ids'));
-        }
-
-        return response()->json(new EmployeeResource($employee->load('services')), 201);
+        return response()->json(new EmployeeResource($employee), 201);
     }
 
     public function show(Employee $employee): JsonResponse
@@ -38,35 +35,14 @@ class EmployeeController extends Controller
 
     public function update(UpsertEmployeeRequest $request, Employee $employee): JsonResponse
     {
-        $data = $request->validated();
-        if (isset($data['name'])) {
-            $data['slug'] = Str::slug($data['name']);
-        }
+        $employee = $this->saveEmployee->handle($employee, $request->employeeAttributes(), $request->serviceIds());
 
-        $employee->update($data);
-
-        if ($request->has('service_ids')) {
-            $employee->services()->sync($request->input('service_ids'));
-        }
-
-        return response()->json(new EmployeeResource($employee->fresh('services')));
+        return response()->json(new EmployeeResource($employee));
     }
 
-    public function destroy(Employee $employee): JsonResponse
+    public function destroy(Employee $employee, DeleteEmployee $deleteEmployee): JsonResponse
     {
-        // Appointments are the business history, so an employee who has any is kept.
-        if ($employee->appointments()->exists()) {
-            return response()->json([
-                'message' => 'This employee has appointments, so they cannot be deleted. Remove their schedules instead to stop new bookings.',
-            ], 409);
-        }
-
-        DB::transaction(function () use ($employee) {
-            $employee->schedules()->delete();
-            $employee->scheduleExclusions()->delete();
-            $employee->services()->detach();
-            $employee->delete();
-        });
+        $deleteEmployee->handle($employee);
 
         return response()->json(null, 204);
     }

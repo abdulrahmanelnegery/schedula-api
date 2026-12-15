@@ -1,6 +1,6 @@
 <?php
 
-use App\Bookings\ScheduleAvailability;
+use App\Domain\Booking\Availability\ScheduleAvailability;
 use App\Models\Employee;
 use App\Models\Schedule;
 use App\Models\Service;

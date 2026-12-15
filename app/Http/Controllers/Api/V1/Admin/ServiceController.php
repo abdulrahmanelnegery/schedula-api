@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Domain\Catalog\Actions\DeleteService;
+use App\Domain\Catalog\Actions\SaveService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpsertServiceRequest;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class ServiceController extends Controller
 {
+    public function __construct(private readonly SaveService $saveService)
+    {
+    }
+
     public function index(): JsonResponse
     {
         return response()->json(ServiceResource::collection(Service::all()));
@@ -19,10 +23,7 @@ class ServiceController extends Controller
 
     public function store(UpsertServiceRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $data['slug'] = Str::slug($data['title']);
-
-        $service = Service::create($data);
+        $service = $this->saveService->handle(new Service(), $request->validated());
 
         return response()->json(new ServiceResource($service), 201);
     }
@@ -34,28 +35,14 @@ class ServiceController extends Controller
 
     public function update(UpsertServiceRequest $request, Service $service): JsonResponse
     {
-        $data = $request->validated();
-        if (isset($data['title'])) {
-            $data['slug'] = Str::slug($data['title']);
-        }
+        $service = $this->saveService->handle($service, $request->validated());
 
-        $service->update($data);
-
-        return response()->json(new ServiceResource($service->fresh()));
+        return response()->json(new ServiceResource($service));
     }
 
-    public function destroy(Service $service): JsonResponse
+    public function destroy(Service $service, DeleteService $deleteService): JsonResponse
     {
-        if ($service->appointments()->exists()) {
-            return response()->json([
-                'message' => 'This service has appointments, so it cannot be deleted.',
-            ], 409);
-        }
-
-        DB::transaction(function () use ($service) {
-            $service->employees()->detach();
-            $service->delete();
-        });
+        $deleteService->handle($service);
 
         return response()->json(null, 204);
     }

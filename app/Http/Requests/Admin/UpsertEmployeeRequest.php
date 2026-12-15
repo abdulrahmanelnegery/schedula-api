@@ -20,4 +20,20 @@ class UpsertEmployeeRequest extends FormRequest
             'service_ids.*' => ['integer', 'exists:services,id'],
         ];
     }
+
+    /**
+     * @return array{name?: string, profile_photo_url?: ?string}
+     */
+    public function employeeAttributes(): array
+    {
+        return $this->safe()->except('service_ids');
+    }
+
+    /**
+     * @return list<int>|null null when the request does not touch the services
+     */
+    public function serviceIds(): ?array
+    {
+        return $this->has('service_ids') ? array_map('intval', (array) $this->input('service_ids')) : null;
+    }
 }

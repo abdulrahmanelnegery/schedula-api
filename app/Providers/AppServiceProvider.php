@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Booking\Availability\ScheduleSlotAvailability;
+use App\Domain\Booking\Contracts\SlotAvailability;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\ServiceProvider;
@@ -13,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SlotAvailability::class, ScheduleSlotAvailability::class);
     }
 
     /**
