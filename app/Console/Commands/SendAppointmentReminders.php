@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Domain\Booking\Enums\AppointmentStatus;
 use App\Jobs\SendReminderNotification;
 use App\Models\Appointment;
 use Illuminate\Console\Command;
@@ -9,6 +10,7 @@ use Illuminate\Console\Command;
 class SendAppointmentReminders extends Command
 {
     protected $signature = 'appointments:send-reminders';
+
     protected $description = 'Send reminder emails for appointments starting within the next 24 hours';
 
     public function handle(): void
@@ -17,7 +19,7 @@ class SendAppointmentReminders extends Command
         $windowEnd = now()->addHours(25);
 
         $appointments = Appointment::with(['employee', 'service'])
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', AppointmentStatus::upcoming())
             ->whereBetween('starts_at', [$windowStart, $windowEnd])
             ->get();
 

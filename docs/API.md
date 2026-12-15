@@ -16,7 +16,7 @@ All responses are JSON. Authenticated endpoints require `Authorization: Bearer {
 { "name": "Jane Smith", "email": "jane@example.com", "password": "password123", "password_confirmation": "password123" }
 
 // Response 201
-{ "user": { "id": 1, "name": "Jane Smith", "email": "jane@example.com" }, "token": "..." }
+{ "user": { "id": 1, "name": "Jane Smith", "email": "jane@example.com", "is_admin": false }, "token": "..." }
 ```
 
 ### Login

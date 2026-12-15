@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\ScheduleExclusion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ScheduleExclusion>
+ * @extends Factory<ScheduleExclusion>
  */
 class ScheduleExclusionFactory extends Factory
 {

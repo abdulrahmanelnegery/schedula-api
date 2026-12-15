@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Bookings;
+namespace App\Domain\Booking\Availability;
 
+use App\Domain\Booking\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Employee;
 use App\Models\ScheduleExclusion;
@@ -13,16 +14,19 @@ use Spatie\Period\Period;
 use Spatie\Period\PeriodCollection;
 use Spatie\Period\Precision;
 
+/**
+ * Builds the free periods of one employee for one service with spatie/period.
+ * Each period holds the possible start times of a booking.
+ */
 class ScheduleAvailability
 {
-
     protected PeriodCollection $periods;
 
     protected ?int $ignoredAppointmentId = null;
 
     public function __construct(protected Employee $employee, protected Service $service)
     {
-        $this->periods = new PeriodCollection();
+        $this->periods = new PeriodCollection;
     }
 
     /**
@@ -36,33 +40,18 @@ class ScheduleAvailability
         return $this;
     }
 
-    public static function slotAvailable(Employee $employee, Service $service, Carbon $startsAt, ?Appointment $ignoring = null): bool
-    {
-        $periods = (new static($employee, $service))
-            ->ignoring($ignoring)
-            ->forPeriod($startsAt->copy()->startOfDay(), $startsAt->copy()->endOfDay());
-
-        foreach ($periods as $period) {
-            if ($period->contains($startsAt)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public function forPeriod(Carbon $startsAt, Carbon $endsAt)
+    public function forPeriod(Carbon $startsAt, Carbon $endsAt): PeriodCollection
     {
         collect(CarbonPeriod::create($startsAt, $endsAt)->days())->each(function ($date) {
 
             $this->addAvailabilityFromSchedule($date);
 
-            $this->employee->scheduleExclusions()->each(function (ScheduleExclusion $exclusion) {
+            $this->employee->scheduleExclusions->each(function (ScheduleExclusion $exclusion) {
 
                 $this->subtractScheduleExclusion($exclusion);
             });
 
-            $this->ExcludeTimePassedToday();
+            $this->excludeTimePassedToday();
         });
 
         $this->subtractBookedAppointments($startsAt, $endsAt);
@@ -70,13 +59,13 @@ class ScheduleAvailability
         return $this->periods;
     }
 
-    protected function addAvailabilityFromSchedule(Carbon $date)
+    protected function addAvailabilityFromSchedule(Carbon $date): void
     {
-        if (!$schedule = $this->employee->schedules->where('starts_at', '<=', $date)->where('ends_at', '>=', $date)->first()) {
+        if (! $schedule = $this->employee->schedules->where('starts_at', '<=', $date)->where('ends_at', '>=', $date)->first()) {
             return;
-        };
+        }
 
-        if (![$startsAt, $endsAt] = $schedule->getWorkingHoursFromDate($date)) {
+        if (! [$startsAt, $endsAt] = $schedule->getWorkingHoursFromDate($date)) {
             return;
         }
 
@@ -89,7 +78,7 @@ class ScheduleAvailability
         );
     }
 
-    protected function subtractScheduleExclusion(ScheduleExclusion $exclusion)
+    protected function subtractScheduleExclusion(ScheduleExclusion $exclusion): void
     {
         $this->periods = $this->periods->subtract(
             Period::make(
@@ -99,8 +88,6 @@ class ScheduleAvailability
                 Boundaries::EXCLUDE_END()
             )
         );
-
-        return $this->periods;
     }
 
     /**
@@ -114,7 +101,7 @@ class ScheduleAvailability
     {
         $this->employee->appointments()
             ->whereNull('canceled_at')
-            ->where('status', '!=', 'canceled')
+            ->where('status', '!=', AppointmentStatus::Canceled)
             ->where('starts_at', '<', $to->copy()->addMinutes($this->service->duration))
             ->where('ends_at', '>', $from)
             ->when($this->ignoredAppointmentId, fn ($query, $id) => $query->whereKeyNot($id))
@@ -131,9 +118,8 @@ class ScheduleAvailability
             });
     }
 
-    protected function ExcludeTimePassedToday()
+    protected function excludeTimePassedToday(): void
     {
-
         $this->periods = $this->periods->subtract(
             Period::make(
                 now()->startOfDay(),
@@ -142,7 +128,5 @@ class ScheduleAvailability
                 Boundaries::EXCLUDE_START()
             )
         );
-
-        return $this->periods;
     }
 }

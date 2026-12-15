@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Booking\AppointmentController;
 use App\Http\Controllers\Api\V1\Booking\AppointmentLookupController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\Api\V1\Booking\AvailabilityController;
 use App\Http\Controllers\Api\V1\Booking\EmployeeController;
 use App\Http\Controllers\Api\V1\Booking\ServiceController;
 use App\Http\Controllers\Api\V1\Customer\MyAppointmentController;
-use App\Http\Controllers\Api\V1\Admin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {

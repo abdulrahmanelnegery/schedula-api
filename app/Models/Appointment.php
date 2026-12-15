@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Booking\Enums\AppointmentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,6 +11,7 @@ class Appointment extends Model
     use HasFactory;
 
     protected $casts = [
+        'status' => AppointmentStatus::class,
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'canceled_at' => 'datetime',
@@ -28,6 +30,7 @@ class Appointment extends Model
             $appointment->uuid = str()->uuid();
         });
     }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class);

@@ -2,8 +2,9 @@
 
 namespace App\Exceptions;
 
+use App\Domain\Shared\Exceptions\BusinessRuleViolation;
+use App\Domain\Shared\Exceptions\ResourceInUse;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Throwable;
 
 class Handler extends ExceptionHandler
 {
@@ -23,8 +24,9 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
-        });
+        // Domain code throws plain exceptions; this is the one place that
+        // turns them into HTTP answers.
+        $this->renderable(fn (BusinessRuleViolation $e) => response()->json(['message' => $e->getMessage()], 422));
+        $this->renderable(fn (ResourceInUse $e) => response()->json(['message' => $e->getMessage()], 409));
     }
 }

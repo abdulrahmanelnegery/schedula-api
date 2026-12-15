@@ -15,7 +15,7 @@ class CreateScheduleExclusionRequest extends FormRequest
     {
         return [
             'starts_at' => ['required', 'date'],
-            'ends_at'   => ['required', 'date', 'after:starts_at'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
         ];
     }
 }
