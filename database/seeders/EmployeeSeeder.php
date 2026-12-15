@@ -33,8 +33,8 @@ class EmployeeSeeder extends Seeder
             if (!$employee->schedules()->exists()) {
                 Schedule::create([
                     'employee_id'        => $employee->id,
-                    'starts_at'          => now()->startOfYear()->toDateString(),
-                    'ends_at'            => now()->endOfYear()->toDateString(),
+                    'starts_at'          => now()->subMonth()->toDateString(),
+                    'ends_at'            => now()->addYear()->toDateString(),
                     'monday_starts_at'   => '09:00',
                     'monday_ends_at'     => '18:00',
                     'tuesday_starts_at'  => '09:00',

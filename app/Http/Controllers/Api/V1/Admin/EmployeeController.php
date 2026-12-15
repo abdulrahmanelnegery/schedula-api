@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\UpsertEmployeeRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
@@ -53,7 +54,19 @@ class EmployeeController extends Controller
 
     public function destroy(Employee $employee): JsonResponse
     {
-        $employee->delete();
+        // Appointments are the business history, so an employee who has any is kept.
+        if ($employee->appointments()->exists()) {
+            return response()->json([
+                'message' => 'This employee has appointments, so they cannot be deleted. Remove their schedules instead to stop new bookings.',
+            ], 409);
+        }
+
+        DB::transaction(function () use ($employee) {
+            $employee->schedules()->delete();
+            $employee->scheduleExclusions()->delete();
+            $employee->services()->detach();
+            $employee->delete();
+        });
 
         return response()->json(null, 204);
     }

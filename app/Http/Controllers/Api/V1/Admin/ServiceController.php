@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\UpsertServiceRequest;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ServiceController extends Controller
@@ -45,7 +46,16 @@ class ServiceController extends Controller
 
     public function destroy(Service $service): JsonResponse
     {
-        $service->delete();
+        if ($service->appointments()->exists()) {
+            return response()->json([
+                'message' => 'This service has appointments, so it cannot be deleted.',
+            ], 409);
+        }
+
+        DB::transaction(function () use ($service) {
+            $service->employees()->detach();
+            $service->delete();
+        });
 
         return response()->json(null, 204);
     }
