@@ -84,7 +84,7 @@ Mail UI available at `http://localhost:8025`
 php artisan test
 ```
 
-33 tests · 81 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
+38 tests · 100 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
 
 Covered: auth, the booking flow, availability, double booking and overlapping slots, rescheduling, cancellation emails, and password reset.
 
@@ -136,5 +136,5 @@ Covered: auth, the booking flow, availability, double booking and overlapping sl
 | GitHub Actions CD | ✅ Done |
 | API reference ([`docs/API.md`](docs/API.md)) | ✅ Done |
 | Double booking protection | ✅ Done |
-| Angular frontend | ⏳ Pending |
+| Angular frontend | ✅ Done ([schedula](https://github.com/abdulrahmanelnegery/schedula)) |
 | Production deployment | ⏳ Pending |

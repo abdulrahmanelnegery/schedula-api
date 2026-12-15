@@ -191,7 +191,7 @@ Moves the appointment to a new start time with the same employee and service, un
 | POST | `/admin/employees` | Create employee |
 | GET | `/admin/employees/{id}` | Get employee |
 | PUT/PATCH | `/admin/employees/{id}` | Update employee |
-| DELETE | `/admin/employees/{id}` | Delete employee |
+| DELETE | `/admin/employees/{id}` | Delete employee with their schedules and time off (409 if they have appointments) |
 
 **Create/Update body:**
 ```json
@@ -205,7 +205,7 @@ Moves the appointment to a new start time with the same employee and service, un
 | POST | `/admin/services` | Create service |
 | GET | `/admin/services/{id}` | Get service |
 | PUT/PATCH | `/admin/services/{id}` | Update service |
-| DELETE | `/admin/services/{id}` | Delete service |
+| DELETE | `/admin/services/{id}` | Delete service (409 if it has appointments) |
 
 **Create/Update body:**
 ```json
@@ -299,6 +299,7 @@ All errors follow this format:
 | 401 | Unauthenticated |
 | 403 | Forbidden (not admin) |
 | 404 | Not found |
+| 409 | Cannot delete: the employee or service has appointments |
 | 422 | Validation error, or the slot is not available |
 | 429 | Too many requests |
 | 500 | Server error |
