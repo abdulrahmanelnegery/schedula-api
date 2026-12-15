@@ -41,3 +41,24 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t schedula-api:ci .
+
+      - name: Check the PHP extensions the stack needs
+        run: |
+          docker run --rm schedula-api:ci php -m > modules.txt
+          for ext in pdo_mysql redis bcmath mbstring zip; do
+            grep -qix "$ext" modules.txt || { echo "missing PHP extension: $ext"; exit 1; }
+          done
+          echo "pdo_mysql, redis, bcmath, mbstring and zip are present"
+
+      - name: Check the app boots inside the image
+        run: docker run --rm schedula-api:ci php artisan --version

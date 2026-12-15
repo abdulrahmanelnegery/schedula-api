@@ -23,11 +23,42 @@ REST API for Schedula, a full-stack appointment booking platform. Supports any s
 
 ---
 
+## Screenshots
+
+Captured from the API running locally on the seeded demo data. The commands are the ones that ran (`$API` is `http://localhost:8000/api/v1`; the `Accept: application/json` header is left out to keep lines short), and the responses are real.
+
+**A guest checks free times, books, and the same slot is then refused and gone from the list.**
+
+![Guest booking and a refused second booking](docs/screenshots/api-booking-and-conflict.png)
+
+**A customer sees only their own appointments, a customer token cannot open the admin stats, the admin can, and a booking reference needs the right email.**
+
+![Customer, admin and guest lookup](docs/screenshots/api-roles-and-lookup.png)
+
+There are no screenshots of the web screens here: the frontend lives in the [schedula](https://github.com/abdulrahmanelnegery/schedula) repository.
+
+---
+
+## Documentation
+
+| Document | What is in it |
+|----------|---------------|
+| [User stories](docs/USER-STORIES.md) | Guest, customer and admin stories, each with acceptance checks and the tests behind it |
+| [Flows](docs/FLOWS.md) | Diagrams: booking, how free times are worked out, the race for one slot, reschedule, status changes, emails, access rules, password reset |
+| [Architecture](docs/ARCHITECTURE.md) | The running system, the modules and how they call each other, the patterns, the request lifecycle |
+| [Data model](docs/DATA-MODEL.md) | ER diagram from the migrations and what each key and index is for |
+| [Tests](docs/TESTS.md) | What the 52 tests prove, measured, plus a concurrency run against MySQL |
+| [API reference](docs/API.md) | Every endpoint with request and response examples |
+| [Deployment](docs/DEPLOYMENT.md) | Production stack, Nginx, Supervisor, CI/CD |
+| [Roadmap](docs/ROADMAP.md) | Phases from current state to production |
+
+---
+
 ## How Booking Stays Correct
 
 - **Availability is computed, not stored.** For a day, the engine starts from the employee's working hours, subtracts schedule exclusions, the time already past, and every active appointment, using [spatie/period](https://github.com/spatie/period). What is left are the valid start times for the chosen service's duration.
 - **One check for every write.** Booking and rescheduling go through the same availability check as the slot list, so the API never accepts a time it would not have offered. A reschedule ignores the appointment being moved.
-- **No double booking under load.** The check and the insert run in one transaction that locks the employee row (`SELECT ... FOR UPDATE`), so concurrent requests for the same slot are handled one at a time. Against MySQL, 10 parallel requests for one slot gave 1 booking and 9 `422` answers.
+- **No double booking under load.** The check and the insert run in one transaction that locks the employee row (`SELECT ... FOR UPDATE`), so concurrent requests for the same slot are handled one at a time. Against MySQL, 10 parallel requests for one slot gave 1 booking and 9 `422` answers, five rounds out of five ([measured](docs/TESTS.md#concurrent-bookings-against-mysql)).
 - **Emails never block a request.** Confirmation, cancellation, reschedule and 24 hour reminder emails are queued jobs (Redis in Docker), sent by a separate worker.
 - **Password reset does not reveal accounts.** `forgot-password` gives the same answer for known, unknown and throttled emails, and a reset revokes every existing token.
 
@@ -96,7 +127,11 @@ Full endpoint reference → [`docs/API.md`](docs/API.md)
 
 ---
 
-## Local Setup
+## Run It
+
+### Without Docker (SQLite)
+
+Needs PHP 8.2+ and Composer.
 
 ```bash
 git clone https://github.com/abdulrahmanelnegery/schedula-api.git
@@ -110,19 +145,42 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed   # 3 employees, 5 services, 20 demo appointments
 
-php artisan serve
+php artisan serve            # http://localhost:8000
+php artisan queue:work       # in a second shell, to send the queued emails
 ```
 
-**Demo credentials:** `admin@demo.com` / `password` · `customer@demo.com` / `password`
+**Demo logins** (local seed data only): `admin@demo.com` and `customer@demo.com`, both with the password `password`.
 
-Or with Docker (API, queue worker, scheduler, MySQL, Redis, Mailpit). Set `DOCKER_DB_USERNAME`, `DOCKER_DB_PASSWORD` and `DOCKER_DB_ROOT_PASSWORD` in `.env` first; the compose file holds no credentials and stops if they are missing.
+### With Docker (MySQL, Redis, worker, scheduler, Mailpit)
+
+Set `DOCKER_DB_USERNAME`, `DOCKER_DB_PASSWORD` and `DOCKER_DB_ROOT_PASSWORD` in `.env` first; the compose file holds no credentials and stops if they are missing.
 
 ```bash
+composer install            # the compose file mounts this folder, vendor/ included
+cp .env.example .env && php artisan key:generate
 docker compose up --build
 docker compose exec app php artisan migrate --seed
 ```
 
-Mail UI available at `http://localhost:8025`
+API on `http://localhost:8000`, mail UI on `http://localhost:8025`. CI builds the image on every push (the `Docker image` job).
+
+### Environment
+
+From `.env.example`. Docker Compose overrides the database, queue, cache and mail settings for its own services.
+
+| Variable | Default | Used for |
+|----------|---------|----------|
+| `APP_KEY` | empty, set by `php artisan key:generate` | Encryption key |
+| `APP_URL` | `http://localhost` | Base URL of the API |
+| `FRONTEND_URL` | `http://localhost:4200` | Links in emails, such as the password reset link |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Origins the browser may call the API from |
+| `DB_CONNECTION` | `sqlite` | `mysql` in Docker and production |
+| `DOCKER_DB_USERNAME`, `DOCKER_DB_PASSWORD`, `DOCKER_DB_ROOT_PASSWORD` | empty, required by Compose | MySQL user and root for the Docker stack |
+| `QUEUE_CONNECTION` | `database` | Where email jobs wait; `redis` in Docker |
+| `CACHE_DRIVER` | `file` | `redis` in Docker |
+| `REDIS_HOST`, `REDIS_PORT` | `127.0.0.1`, `6379` | Redis |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT` | `smtp`, `mailpit`, `1025` | Outgoing mail; Mailpit catches it locally |
+| `MAIL_FROM_ADDRESS` | `hello@example.com` | Sender of every email |
 
 ---
 
@@ -132,7 +190,7 @@ Mail UI available at `http://localhost:8025`
 php artisan test
 ```
 
-51 tests · 138 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
+52 tests · 142 assertions · all passing ([what each file proves](docs/TESTS.md)). Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
 
 Covered: auth, the booking flow, availability and its swappable strategy, double booking and overlapping slots, rescheduling, cancelling, admin services, employees, deletes and stats, emails, and password reset.
 
@@ -150,17 +208,6 @@ Style check: `vendor/bin/pint --test`
 | `feat/*` | New features |
 | `fix/*` | Bug fixes |
 | `hotfix/*` | Emergency fixes branched from `master` |
-
----
-
-## Project Docs
-
-| File | What it covers |
-|------|---------------|
-| [`docs/USER-STORIES.md`](docs/USER-STORIES.md) | All user stories — Guest, Customer, Admin |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases from current state to production |
-| [`docs/API.md`](docs/API.md) | Full endpoint reference with request/response examples |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production stack, Nginx, Supervisor, CI/CD |
 
 ---
 
