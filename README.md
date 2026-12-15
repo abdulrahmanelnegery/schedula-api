@@ -50,7 +50,6 @@ There are no screenshots of the web screens here: the frontend lives in the [sch
 | [Tests](docs/TESTS.md) | What the 52 tests prove, measured, plus a concurrency run against MySQL |
 | [API reference](docs/API.md) | Every endpoint with request and response examples |
 | [Deployment](docs/DEPLOYMENT.md) | Production stack, Nginx, Supervisor, CI/CD |
-| [Roadmap](docs/ROADMAP.md) | Phases from current state to production |
 
 ---
 
@@ -195,43 +194,3 @@ php artisan test
 Covered: auth, the booking flow, availability and its swappable strategy, double booking and overlapping slots, rescheduling, cancelling, admin services, employees, deletes and stats, emails, and password reset.
 
 Style check: `vendor/bin/pint --test`
-
----
-
-## Branching Strategy
-
-| Branch | Purpose |
-|--------|---------|
-| `master` | Production — merges from `staging` only |
-| `staging` | Pre-production testing |
-| `develop` | Integration — feature branches merge here |
-| `feat/*` | New features |
-| `fix/*` | Bug fixes |
-| `hotfix/*` | Emergency fixes branched from `master` |
-
----
-
-## Current Status
-
-| Area | Status |
-|------|--------|
-| Auth — register, login, logout, me | ✅ Done |
-| Password reset — forgot + reset | ✅ Done |
-| Public booking flow | ✅ Done |
-| Availability slot calculation | ✅ Done |
-| Guest appointment lookup | ✅ Done |
-| Customer appointment management | ✅ Done |
-| Admin — employees & services CRUD | ✅ Done |
-| Admin — appointment management | ✅ Done |
-| Admin — schedule CRUD | ✅ Done |
-| Admin — schedule exclusion CRUD | ✅ Done |
-| Admin — stats dashboard | ✅ Done |
-| Email notifications — confirm, cancel, reminder | ✅ Done |
-| Database seeders | ✅ Done |
-| Docker + docker-compose | ✅ Done |
-| GitHub Actions CI | ✅ Done |
-| GitHub Actions CD | ✅ Done |
-| API reference ([`docs/API.md`](docs/API.md)) | ✅ Done |
-| Double booking protection | ✅ Done |
-| Angular frontend | ✅ Done ([schedula](https://github.com/abdulrahmanelnegery/schedula)) |
-| Production deployment | ⏳ Pending |
