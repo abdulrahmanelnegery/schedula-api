@@ -32,7 +32,7 @@ class CreateAppointmentRequest extends FormRequest
             startsAt: CarbonImmutable::parse($this->input('starts_at')),
             name: $this->input('name'),
             email: $this->input('email'),
-            userId: $this->user()?->id,
+            userId: $this->user('sanctum')?->id,
         );
     }
 }
