@@ -217,8 +217,8 @@ Moves the appointment to a new start time with the same employee and service, un
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/admin/appointments` | List all (filters: `status`, `employee_id`, `date`) |
-| GET | `/admin/appointments/{id}` | Get appointment |
-| PATCH | `/admin/appointments/{id}/status` | Update status |
+| GET | `/admin/appointments/{uuid}` | Get appointment |
+| PATCH | `/admin/appointments/{uuid}/status` | Update status |
 
 **Update status body:**
 ```json

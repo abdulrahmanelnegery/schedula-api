@@ -116,8 +116,26 @@ test('an admin cancellation emails the customer', function () {
     ]);
 
     $this->actingAs($admin, 'sanctum')
-        ->patchJson("/api/v1/admin/appointments/{$appointment->id}/status", ['status' => 'canceled'])
+        ->patchJson("/api/v1/admin/appointments/{$appointment->uuid}/status", ['status' => 'canceled'])
         ->assertOk();
 
     Queue::assertPushed(SendCancellationNotification::class);
+});
+
+test('admins address appointments by the uuid the API returns', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $appointment = Appointment::factory()->create([
+        'employee_id' => $this->employee->id,
+        'service_id' => $this->service->id,
+        'starts_at' => '2025-01-06 11:00:00',
+        'ends_at' => '2025-01-06 11:30:00',
+        'status' => 'pending',
+    ]);
+
+    $listed = $this->actingAs($admin, 'sanctum')->getJson('/api/v1/admin/appointments')
+        ->assertOk()->json('data.0.uuid');
+
+    $this->getJson("/api/v1/admin/appointments/{$listed}")->assertOk()->assertJsonPath('uuid', (string) $appointment->uuid);
+    $this->patchJson("/api/v1/admin/appointments/{$listed}/status", ['status' => 'confirmed'])
+        ->assertOk()->assertJsonPath('status', 'confirmed');
 });

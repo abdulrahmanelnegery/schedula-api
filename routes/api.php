@@ -45,8 +45,8 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('employees', Admin\EmployeeController::class);
         Route::apiResource('services', Admin\ServiceController::class);
         Route::get('appointments', [Admin\AppointmentController::class, 'index']);
-        Route::get('appointments/{appointment}', [Admin\AppointmentController::class, 'show']);
-        Route::patch('appointments/{appointment}/status', [Admin\AppointmentController::class, 'updateStatus']);
+        Route::get('appointments/{appointment:uuid}', [Admin\AppointmentController::class, 'show']);
+        Route::patch('appointments/{appointment:uuid}/status', [Admin\AppointmentController::class, 'updateStatus']);
 
         // Employee schedules and exclusions
         Route::get('employees/{employee}/schedules', [Admin\ScheduleController::class, 'index']);
