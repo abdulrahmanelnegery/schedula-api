@@ -57,6 +57,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    | Where the Angular app runs; password reset emails link to it.
+    */
+
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:4200'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

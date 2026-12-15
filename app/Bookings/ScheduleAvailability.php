@@ -2,6 +2,7 @@
 
 namespace App\Bookings;
 
+use App\Models\Appointment;
 use App\Models\Employee;
 use App\Models\ScheduleExclusion;
 use App\Models\Service;
@@ -17,14 +18,28 @@ class ScheduleAvailability
 
     protected PeriodCollection $periods;
 
+    protected ?int $ignoredAppointmentId = null;
+
     public function __construct(protected Employee $employee, protected Service $service)
     {
         $this->periods = new PeriodCollection();
     }
 
-    public static function slotAvailable(Employee $employee, Service $service, Carbon $startsAt): bool
+    /**
+     * Leave one appointment out of the booked-time check, so an appointment
+     * being rescheduled does not block its own neighbouring slots.
+     */
+    public function ignoring(?Appointment $appointment): static
+    {
+        $this->ignoredAppointmentId = $appointment?->id;
+
+        return $this;
+    }
+
+    public static function slotAvailable(Employee $employee, Service $service, Carbon $startsAt, ?Appointment $ignoring = null): bool
     {
         $periods = (new static($employee, $service))
+            ->ignoring($ignoring)
             ->forPeriod($startsAt->copy()->startOfDay(), $startsAt->copy()->endOfDay());
 
         foreach ($periods as $period) {
@@ -50,9 +65,7 @@ class ScheduleAvailability
             $this->ExcludeTimePassedToday();
         });
 
-        // foreach ($this->periods as $period) {
-        //     dump($period->asString());
-        // }
+        $this->subtractBookedAppointments($startsAt, $endsAt);
 
         return $this->periods;
     }
@@ -88,6 +101,34 @@ class ScheduleAvailability
         );
 
         return $this->periods;
+    }
+
+    /**
+     * Remove every start time that would overlap an active appointment.
+     *
+     * Periods hold possible start times, so a new slot of this service's
+     * duration clashes with a booking when it starts after
+     * (booking start - duration) and before the booking ends.
+     */
+    protected function subtractBookedAppointments(Carbon $from, Carbon $to): void
+    {
+        $this->employee->appointments()
+            ->whereNull('canceled_at')
+            ->where('status', '!=', 'canceled')
+            ->where('starts_at', '<', $to->copy()->addMinutes($this->service->duration))
+            ->where('ends_at', '>', $from)
+            ->when($this->ignoredAppointmentId, fn ($query, $id) => $query->whereKeyNot($id))
+            ->get(['id', 'starts_at', 'ends_at'])
+            ->each(function (Appointment $appointment) {
+                $this->periods = $this->periods->subtract(
+                    Period::make(
+                        $appointment->starts_at->copy()->subMinutes($this->service->duration),
+                        $appointment->ends_at,
+                        Precision::MINUTE(),
+                        Boundaries::EXCLUDE_ALL()
+                    )
+                );
+            });
     }
 
     protected function ExcludeTimePassedToday()

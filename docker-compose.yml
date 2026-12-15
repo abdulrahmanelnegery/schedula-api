@@ -1,3 +1,25 @@
+# Full local stack: API, queue worker, scheduler, MySQL, Redis and Mailpit.
+#   cp .env.example .env && php artisan key:generate
+#   set DOCKER_DB_USERNAME, DOCKER_DB_PASSWORD and DOCKER_DB_ROOT_PASSWORD in .env
+#   docker compose up --build
+#   docker compose exec app php artisan migrate --seed
+# No credentials live in this file: they come from .env, which git ignores.
+
+x-app-env: &app-env
+  APP_ENV: local
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_DATABASE: schedula
+  DB_USERNAME: ${DOCKER_DB_USERNAME:?set DOCKER_DB_USERNAME in .env}
+  DB_PASSWORD: ${DOCKER_DB_PASSWORD:?set DOCKER_DB_PASSWORD in .env}
+  QUEUE_CONNECTION: redis
+  CACHE_DRIVER: redis
+  REDIS_HOST: redis
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: 1025
+
 services:
   app:
     build: .
@@ -6,20 +28,13 @@ services:
     volumes:
       - .:/var/www/html
     depends_on:
-      - mysql
-      - redis
-      - mailpit
-    environment:
-      - APP_ENV=local
-      - DB_CONNECTION=mysql
-      - DB_HOST=mysql
-      - DB_DATABASE=booking
-      - DB_USERNAME=booking
-      - DB_PASSWORD=secret
-      - QUEUE_CONNECTION=redis
-      - REDIS_HOST=redis
-      - MAIL_HOST=mailpit
-      - MAIL_PORT=1025
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    environment: *app-env
 
   worker:
     build: .
@@ -27,19 +42,11 @@ services:
     volumes:
       - .:/var/www/html
     depends_on:
-      - mysql
-      - redis
-    environment:
-      - APP_ENV=local
-      - DB_CONNECTION=mysql
-      - DB_HOST=mysql
-      - DB_DATABASE=booking
-      - DB_USERNAME=booking
-      - DB_PASSWORD=secret
-      - QUEUE_CONNECTION=redis
-      - REDIS_HOST=redis
-      - MAIL_HOST=mailpit
-      - MAIL_PORT=1025
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment: *app-env
 
   scheduler:
     build: .
@@ -47,20 +54,28 @@ services:
     volumes:
       - .:/var/www/html
     depends_on:
-      - mysql
-      - redis
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment: *app-env
 
   mysql:
     image: mysql:8
     environment:
-      MYSQL_DATABASE: booking
-      MYSQL_USER: booking
-      MYSQL_PASSWORD: secret
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: schedula
+      MYSQL_USER: ${DOCKER_DB_USERNAME:?set DOCKER_DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:?set DOCKER_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?set DOCKER_DB_ROOT_PASSWORD in .env}
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   redis:
     image: redis:7-alpine

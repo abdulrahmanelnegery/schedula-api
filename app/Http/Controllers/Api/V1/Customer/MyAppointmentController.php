@@ -14,6 +14,7 @@ use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MyAppointmentController extends Controller
 {
@@ -63,7 +64,7 @@ class MyAppointmentController extends Controller
 
     public function reschedule(RescheduleAppointmentRequest $request, string $uuid): JsonResponse
     {
-        $appointment = Appointment::with(['employee.schedules', 'employee.scheduleExclusions', 'service'])
+        $appointment = Appointment::with(['service'])
             ->where('uuid', $uuid)
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
@@ -82,15 +83,27 @@ class MyAppointmentController extends Controller
             return response()->json(['message' => 'The new time is the same as the current appointment time.'], 422);
         }
 
-        if (!ScheduleAvailability::slotAvailable($appointment->employee, $appointment->service, $newStartsAt)) {
+        $moved = DB::transaction(function () use ($appointment, $newStartsAt) {
+            $employee = Employee::with(['schedules', 'scheduleExclusions'])
+                ->lockForUpdate()
+                ->findOrFail($appointment->employee_id);
+
+            if (!ScheduleAvailability::slotAvailable($employee, $appointment->service, $newStartsAt, $appointment)) {
+                return false;
+            }
+
+            $appointment->update([
+                'starts_at' => $newStartsAt,
+                'ends_at' => $newStartsAt->copy()->addMinutes($appointment->service->duration),
+                'rescheduled_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$moved) {
             return response()->json(['message' => 'The selected time slot is not available.'], 422);
         }
-
-        $appointment->update([
-            'starts_at' => $newStartsAt,
-            'ends_at' => $newStartsAt->copy()->addMinutes($appointment->service->duration),
-            'rescheduled_at' => now(),
-        ]);
 
         SendRescheduleNotification::dispatch($appointment);
 

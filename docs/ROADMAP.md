@@ -9,8 +9,10 @@
 - Public booking: list services, list employees by service, availability slots, create appointment
 - Customer area: my appointments, cancel appointment
 - Admin: CRUD employees, CRUD services, list/view/update appointment status
-- Availability engine: `ScheduleAvailability` handles schedules, exclusions, past-time filtering
-- 14 tests passing
+- Availability engine: `ScheduleAvailability` handles schedules, exclusions, past-time filtering and existing appointments
+- Double booking blocked: booking and reschedule check availability inside a transaction with a row lock
+- Phase 1 items below are done (schedules, exclusions, guest lookup, password reset, stats, seeders with 20 demo appointments, CORS from env)
+- 33 tests passing
 
 ---
 

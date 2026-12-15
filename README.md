@@ -2,11 +2,11 @@
 
 REST API for Schedula, a full-stack appointment booking platform. Supports any service-based business — clinics, salons, consultancies, fitness studios.
 
-**Stack:** Laravel 12 · PHP 8.2 · MySQL (production) · SQLite (dev) · Sanctum · Pest
+[![CI](https://github.com/abdulrahmanelnegery/schedula-api/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulrahmanelnegery/schedula-api/actions/workflows/ci.yml)
+
+**Stack:** Laravel 12 · PHP 8.2 · MySQL (production) · SQLite (dev and tests) · Redis queue · Sanctum · Pest
 
 **Frontend:** [schedula](https://github.com/abdulrahmanelnegery/schedula) — Angular 20
-
-**Local workspace:** `~/Apps/personal/Schedula/`
 
 ---
 
@@ -23,6 +23,16 @@ REST API for Schedula, a full-stack appointment booking platform. Supports any s
 
 ---
 
+## How Booking Stays Correct
+
+- **Availability is computed, not stored.** For a day, the engine starts from the employee's working hours, subtracts schedule exclusions, the time already past, and every active appointment, using [spatie/period](https://github.com/spatie/period). What is left are the valid start times for the chosen service's duration.
+- **One check for every write.** Booking and rescheduling go through the same availability check as the slot list, so the API never accepts a time it would not have offered. A reschedule ignores the appointment being moved.
+- **No double booking under load.** The check and the insert run in one transaction that locks the employee row (`SELECT ... FOR UPDATE`), so concurrent requests for the same slot are handled one at a time. Against MySQL, 10 parallel requests for one slot gave 1 booking and 9 `422` answers.
+- **Emails never block a request.** Confirmation, cancellation, reschedule and 24 hour reminder emails are queued jobs (Redis in Docker), sent by a separate worker.
+- **Password reset does not reveal accounts.** `forgot-password` gives the same answer for known, unknown and throttled emails, and a reset revokes every existing token.
+
+---
+
 ## API Overview
 
 All endpoints are versioned under `/api/v1/`.
@@ -31,7 +41,7 @@ All endpoints are versioned under `/api/v1/`.
 |-------|-----------|------|
 | Auth | register, login, logout, me, forgot-password, reset-password | mixed |
 | Public | services, employees, availability, book appointment, guest lookup | none |
-| Customer | my appointments (list, view, cancel) | Sanctum token |
+| Customer | my appointments (list, view, cancel, reschedule) | Sanctum token |
 | Admin | employees CRUD, services CRUD, schedules CRUD, exclusions CRUD, appointments, stats | Sanctum + admin |
 
 Full endpoint reference → [`docs/API.md`](docs/API.md)
@@ -41,26 +51,27 @@ Full endpoint reference → [`docs/API.md`](docs/API.md)
 ## Local Setup
 
 ```bash
-git clone git@github-personal:abdulrahmanelnegery/schedula-api.git
+git clone https://github.com/abdulrahmanelnegery/schedula-api.git
 cd schedula-api
 
 composer install
 cp .env.example .env
 php artisan key:generate
 
-# SQLite for local dev
+# SQLite for local dev (the default in .env.example)
 touch database/database.sqlite
-php artisan migrate --seed
+php artisan migrate --seed   # 3 employees, 5 services, 20 demo appointments
 
 php artisan serve
 ```
 
 **Demo credentials:** `admin@demo.com` / `password` · `customer@demo.com` / `password`
 
-Or with Docker (full stack — MySQL, Redis, Mailpit):
+Or with Docker (API, queue worker, scheduler, MySQL, Redis, Mailpit). Set `DOCKER_DB_USERNAME`, `DOCKER_DB_PASSWORD` and `DOCKER_DB_ROOT_PASSWORD` in `.env` first; the compose file holds no credentials and stops if they are missing.
 
 ```bash
-docker-compose up
+docker compose up --build
+docker compose exec app php artisan migrate --seed
 ```
 
 Mail UI available at `http://localhost:8025`
@@ -73,7 +84,9 @@ Mail UI available at `http://localhost:8025`
 php artisan test
 ```
 
-14 tests · 29 assertions · all passing
+33 tests · 81 assertions · all passing. Tests run on an in-memory SQLite database, so they never touch your local data. CI runs them on every push and pull request; they also pass against MySQL 8.
+
+Covered: auth, the booking flow, availability, double booking and overlapping slots, rescheduling, cancellation emails, and password reset.
 
 ---
 
@@ -121,6 +134,7 @@ php artisan test
 | Docker + docker-compose | ✅ Done |
 | GitHub Actions CI | ✅ Done |
 | GitHub Actions CD | ✅ Done |
-| API documentation (Scribe) | ⏳ Pending |
+| API reference ([`docs/API.md`](docs/API.md)) | ✅ Done |
+| Double booking protection | ✅ Done |
 | Angular frontend | ⏳ Pending |
 | Production deployment | ⏳ Pending |

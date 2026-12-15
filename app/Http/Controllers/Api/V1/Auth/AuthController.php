@@ -79,11 +79,12 @@ class AuthController extends Controller
     {
         $request->validate(['email' => ['required', 'email']]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? response()->json(['message' => 'Password reset link sent.'])
-            : response()->json(['message' => 'Unable to send reset link.'], 422);
+        // Same answer whether the address has an account, is unknown, or was
+        // sent a link less than a minute ago, so the endpoint cannot be used
+        // to find out who is registered.
+        return response()->json(['message' => 'If that email has an account, a reset link is on its way.']);
     }
 
     public function resetPassword(Request $request): JsonResponse
