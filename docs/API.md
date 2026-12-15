@@ -114,7 +114,7 @@ Sets the new password and revokes every existing API token for the user.
 ```
 
 ### Book Appointment
-`POST /appointments` · Auth optional (guest or authenticated)
+`POST /appointments` · Auth optional (guest or authenticated). With a customer token, the booking is linked to that customer and shows under My Appointments.
 
 The slot must be inside the employee's schedule, outside their exclusions, not overlap another active appointment, and the employee must offer the service. The check runs inside a transaction that locks the employee row, so two requests for the same slot cannot both succeed. Otherwise: `422 { "message": "The selected time slot is not available." }`.
 
